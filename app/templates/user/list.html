@@ -34,29 +34,34 @@
 
 <!-- 新增/编辑表单模板 (隐藏) -->
 <script type="text/html" id="userFormTpl">
-    <form class="layui-form" lay-filter="userForm" style="padding: 20px 30px 0 0;">
-        <input type="hidden" name="id">
-        <input type="hidden" name="action" id="formAction">
-        <input type="hidden" name="_xsrf" value="{{ handler.xsrf_token }}">
-        
-        <div class="layui-form-item">
-            <label class="layui-form-label">用户名</label>
-            <div class="layui-input-block">
-                <input type="text" name="username" required lay-verify="required" placeholder="请输入用户名" autocomplete="off" class="layui-input">
+    <div class="admin-layer-content">
+        <form class="layui-form admin-form-container" lay-filter="userForm">
+            <input type="hidden" name="id">
+            <input type="hidden" name="action" id="formAction">
+            <input type="hidden" name="_xsrf" value="{{ handler.xsrf_token }}">
+            
+            <div class="layui-form-item">
+                <label class="layui-form-label">用户名</label>
+                <div class="layui-input-block">
+                    <input type="text" name="username" required lay-verify="required" placeholder="请输入用户名" autocomplete="off" class="layui-input">
+                </div>
             </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">密码</label>
-            <div class="layui-input-block">
-                <input type="password" name="password" id="passwordInput" placeholder="请输入密码" autocomplete="off" class="layui-input">
-                <div class="layui-form-mid layui-word-aux" id="pwdHint"></div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">密码</label>
+                <div class="layui-input-block">
+                    <input type="password" name="password" id="passwordInput" placeholder="请输入密码" autocomplete="off" class="layui-input">
+                    <div class="layui-form-mid layui-word-aux" id="pwdHint"></div>
+                </div>
             </div>
-        </div>
-        <div class="layui-form-item" style="text-align: right; margin-top: 30px;">
-            <button class="layui-btn layui-btn-normal" lay-submit lay-filter="saveUser">保存提交</button>
-            <button type="button" class="layui-btn layui-btn-primary" onclick="layer.closeAll('page')">取消</button>
-        </div>
-    </form>
+            
+            <!-- 隐藏的真实提交按钮 -->
+            <button class="layui-hide" lay-submit lay-filter="saveUser" id="realSaveUserBtn"></button>
+        </form>
+    </div>
+    <div class="admin-layer-footer">
+        <button class="layui-btn layui-btn-normal layui-btn-sm" onclick="document.getElementById('realSaveUserBtn').click()">确定</button>
+        <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" onclick="layer.closeAll('page')">取消</button>
+    </div>
 </script>
 {% end %}
 
@@ -146,7 +151,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function(){
         layer.open({
             type: 1,
             title: action === 'add' ? '新增用户' : '编辑用户',
-            area: ['420px', '320px'],
+            area: ['550px', '350px'],
             content: $('#userFormTpl').html(),
             success: function(layero, index){
                 $('#formAction').val(action);

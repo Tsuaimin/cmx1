@@ -1,0 +1,54 @@
+from app.models.db import get_connection
+
+class MenuRepository:
+    @staticmethod
+    def get_all_menus():
+        with get_connection() as conn:
+            rows = conn.execute("SELECT * FROM menus ORDER BY order_num ASC, id ASC").fetchall()
+        return [dict(row) for row in rows]
+
+    @staticmethod
+    def get_menu_tree():
+        menus = MenuRepository.get_all_menus()
+        # Build tree
+        menu_dict = {m['id']: m for m in menus}
+        tree = []
+        for m in menus:
+            m['children'] = []
+            if m['parent_id'] == 0:
+                tree.append(m)
+            else:
+                parent = menu_dict.get(m['parent_id'])
+                if parent:
+                    parent['children'].append(m)
+        return tree
+
+    @staticmethod
+    def create_menu(name, url, icon, parent_id=0, order_num=0):
+        with get_connection() as conn:
+            cursor = conn.execute(
+                "INSERT INTO menus (name, url, icon, parent_id, order_num) VALUES (?, ?, ?, ?, ?)",
+                (name, url, icon, parent_id, order_num)
+            )
+            return cursor.lastrowid
+
+    @staticmethod
+    def update_menu(menu_id, name, url, icon, parent_id=0, order_num=0):
+        with get_connection() as conn:
+            conn.execute(
+                "UPDATE menus SET name=?, url=?, icon=?, parent_id=?, order_num=? WHERE id=?",
+                (name, url, icon, parent_id, order_num, menu_id)
+            )
+        return True
+
+    @staticmethod
+    def delete_menu(menu_id):
+        with get_connection() as conn:
+            # check if has children
+            children = conn.execute("SELECT count(1) as cnt FROM menus WHERE parent_id=?", (menu_id,)).fetchone()
+            if children['cnt'] > 0:
+                return False
+            conn.execute("DELETE FROM menus WHERE id=?", (menu_id,))
+            # clean up role mapping
+            conn.execute("DELETE FROM role_menus WHERE menu_id=?", (menu_id,))
+        return True

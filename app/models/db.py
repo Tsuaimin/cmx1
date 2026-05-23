@@ -30,3 +30,45 @@ def init_db():
 			)
 			"""
 		)
+		conn.execute(
+			"""
+			CREATE TABLE IF NOT EXISTS roles(
+				id integer PRIMARY KEY AUTOINCREMENT,
+				name TEXT NOT NULL UNIQUE,
+				code TEXT NOT NULL UNIQUE,
+				is_system integer DEFAULT 0,
+				create_at TEXT NOT NULL DEFAULT(datetime('now'))
+			)
+			"""
+		)
+		conn.execute(
+			"""
+			CREATE TABLE IF NOT EXISTS menus(
+				id integer PRIMARY KEY AUTOINCREMENT,
+				parent_id integer DEFAULT 0,
+				name TEXT NOT NULL,
+				url TEXT,
+				icon TEXT,
+				order_num integer DEFAULT 0,
+				create_at TEXT NOT NULL DEFAULT(datetime('now'))
+			)
+			"""
+		)
+		conn.execute(
+			"""
+			CREATE TABLE IF NOT EXISTS role_menus(
+				role_id integer,
+				menu_id integer,
+				PRIMARY KEY (role_id, menu_id)
+			)
+			"""
+		)
+		conn.execute(
+			"""
+			CREATE TABLE IF NOT EXISTS user_roles(
+				user_id integer,
+				role_id integer,
+				PRIMARY KEY (user_id, role_id)
+			)
+			"""
+		)

@@ -11,3 +11,53 @@ html,body {
 .error{
     color: red;
 }
+
+/* 统一商业化弹窗表单样式规范 */
+.admin-form-container {
+    padding: 25px 40px 10px 15px; /* 上、右、下、左 */
+}
+
+/* 解决 layui 默认 label 过短导致文字换行的问题 */
+.admin-form-container .layui-form-label {
+    width: 100px;
+    padding-left: 0;
+    text-align: right;
+    font-weight: 500;
+    color: #333;
+}
+.admin-form-container .layui-input-block {
+    margin-left: 130px; /* 根据 label 宽度自适应调整 */
+}
+
+/* 优化表单项间距 */
+.admin-form-container .layui-form-item {
+    margin-bottom: 22px;
+}
+
+/* 优化输入框焦点状态 */
+.admin-form-container .layui-input:focus, 
+.admin-form-container .layui-textarea:focus, 
+.admin-form-container .layui-select:focus {
+    border-color: #1E9FFF !important;
+    box-shadow: 0 0 5px rgba(30, 159, 255, 0.2);
+}
+
+/* 统一底部操作按钮栏样式（固定在底部） */
+.admin-layer-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 20px;
+    text-align: right;
+    background-color: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+    border-radius: 0 0 2px 2px;
+}
+
+/* 防止弹窗内容被底部操作栏遮挡 */
+.admin-layer-content {
+    height: calc(100% - 55px);
+    overflow-y: auto;
+    box-sizing: border-box;
+}

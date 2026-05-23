@@ -63,16 +63,32 @@
   
     <div class="layui-side layui-bg-black">
         <div class="layui-side-scroll">
-            <!-- 左侧导航区域（可配合layui已有的垂直导航） -->
+            <!-- 左侧导航区域（动态渲染） -->
             <ul class="layui-nav layui-nav-tree" lay-filter="nav-side">
+                {% for menu in menus %}
                 <li class="layui-nav-item layui-nav-itemed">
-                    <a href="javascript:;"><i class="layui-icon layui-icon-set" style="margin-right: 8px;"></i>系统管理</a>
+                    <a href="javascript:;">
+                        {% if menu.get('icon') %}
+                        <i class="layui-icon {{ menu['icon'] }}" style="margin-right: 8px;"></i>
+                        {% end %}
+                        {{ menu['name'] }}
+                    </a>
+                    {% if menu.get('children') %}
                     <dl class="layui-nav-child">
-                        <dd><a href="/user/list" target="content_iframe"><i class="layui-icon layui-icon-user" style="margin-right: 8px;"></i>用户管理</a></dd>
-                        <dd><a href="javascript:;"><i class="layui-icon layui-icon-app" style="margin-right: 8px;"></i>功能管理 (待开发)</a></dd>
-                        <dd><a href="javascript:;"><i class="layui-icon layui-icon-auz" style="margin-right: 8px;"></i>权限管理 (待开发)</a></dd>
+                        {% for child in menu['children'] %}
+                        <dd>
+                            <a href="{{ child['url'] or 'javascript:;' }}" {% if child.get('url') %}target="content_iframe"{% end %}>
+                                {% if child.get('icon') %}
+                                <i class="layui-icon {{ child['icon'] }}" style="margin-right: 8px;"></i>
+                                {% end %}
+                                {{ child['name'] }}
+                            </a>
+                        </dd>
+                        {% end %}
                     </dl>
+                    {% end %}
                 </li>
+                {% end %}
             </ul>
         </div>
     </div>
