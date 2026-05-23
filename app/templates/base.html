@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    
+    <!-- 引入 Bootstrap 5 -->
+    <link rel="stylesheet" href="{{ static_url('dist/bootstrap-5.3.8-dist/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
+    
+    <!-- 引入 Layui -->
+    <link rel="stylesheet" href="{{ static_url('dist/layui-v2.13.6/layui/css/layui.css') }}">
+    
+    <!-- 引入 FontAwesome -->
+    <link rel="stylesheet" href="{{ static_url('dist/fontawesome-free-5.15.4-web/fontawesome-free-5.15.4-web/css/all.min.css') }}">
+
+    <!-- 项目基础样式 -->
+    <link rel="stylesheet" href="{{ static_url('css/base.css') }}">
+    
+    <style>
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% block body %}{% end %}
+    </div>
+
+    <!-- 引入 Bootstrap JS (需要 Popper.js 视情况引入, bootstrap.bundle.min.js 包含 popper) -->
+    <script src="{{ static_url('dist/bootstrap-5.3.8-dist/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
+    
+    <!-- 引入 Layui JS -->
+    <script src="{{ static_url('dist/layui-v2.13.6/layui/layui.js') }}"></script>
+
+    <!-- 项目基础脚本 -->
+    <script src="{{ static_url('js/base.js') }}"></script>
+</body>
+</html>
