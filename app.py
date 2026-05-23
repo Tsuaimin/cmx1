@@ -15,7 +15,7 @@ from app.controllers.user import UserPageHandler, UserApiHandler
 from app.controllers.menu import MenuPageHandler, MenuApiHandler
 from app.controllers.role import RolePageHandler, RoleApiHandler
 # 引入db - model层
-from app.models.db import init_db
+from app.models.db import init_db, get_connection
 from app.models.user import UserRepository
 from app.models.role import RoleRepository
 from app.models.menu import MenuRepository
@@ -121,9 +121,13 @@ if __name__ == "__main__":
 		RoleRepository.assign_role_menus(super_role_id, [m['id'] for m in all_menus])
 
 	# 注入默认管理员
-	if not UserRepository.get_user_by_username("admin"):
-		UserRepository.create_user("admin", "admin888")
-		# 暂不实现用户-角色映射表逻辑的话，admin默认为超管，这里通过代码约定admin拥有所有菜单
+	admin_user = UserRepository.get_user_by_username("admin")
+	if not admin_user:
+		UserRepository.create_user("admin", "admin888", super_role_id)
+	else:
+		# 确保已存在的 admin 绑定了超管角色
+		with get_connection() as conn:
+			conn.execute("INSERT OR IGNORE INTO user_roles (user_id, role_id) VALUES (?, ?)", (admin_user['id'], super_role_id))
 		
 	app = make_app()
 	server = HTTPServer(app)

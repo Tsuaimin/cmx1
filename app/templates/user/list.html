@@ -28,8 +28,13 @@
 
 <!-- 行工具栏 -->
 <script type="text/html" id="barDemo">
-    <a class="layui-btn layui-btn-xs layui-btn-warm" lay-event="edit">编辑</a>
-    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+    {% raw '{{# if(d.username === "admin"){ }}' %}
+        <a class="layui-btn layui-btn-xs layui-btn-warm" lay-event="edit">改密</a>
+        <span class="layui-badge layui-bg-gray">系统默认</span>
+    {% raw '{{# } else { }}' %}
+        <a class="layui-btn layui-btn-xs layui-btn-warm" lay-event="edit">编辑</a>
+        <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+    {% raw '{{# } }}' %}
 </script>
 
 <!-- 新增/编辑表单模板 (隐藏) -->
@@ -44,6 +49,14 @@
                 <label class="layui-form-label">用户名</label>
                 <div class="layui-input-block">
                     <input type="text" name="username" required lay-verify="required" placeholder="请输入用户名" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">角色设置</label>
+                <div class="layui-input-block">
+                    <select name="role_id" id="roleSelect">
+                        <option value="">暂不分配角色</option>
+                    </select>
                 </div>
             </div>
             <div class="layui-form-item">
@@ -76,6 +89,14 @@ layui.use(['table', 'form', 'layer', 'jquery'], function(){
     // 从 Tornado 模板中获取 XSRF Token
     // 由于此页面在 iframe 中，直接通过模板注入
     var xsrf = '{{ handler.xsrf_token }}';
+    var allRoles = [];
+
+    // 获取所有角色用于下拉框
+    $.get('/api/role', function(res){
+        if(res.code === 0){
+            allRoles = res.data;
+        }
+    }, 'json');
 
     // 渲染表格
     table.render({
@@ -87,7 +108,11 @@ layui.use(['table', 'form', 'layer', 'jquery'], function(){
         cols: [[ // 表头
             {type: 'checkbox', fixed: 'left'},
             {field: 'id', title: 'ID', width: 80, sort: true, fixed: 'left'},
-            {field: 'username', title: '用户名', width: 200},
+            {field: 'username', title: '用户名', width: 150},
+            {field: 'role_name', title: '所属角色', width: 150, templet: function(d){
+                if(d.username === 'admin') return '<span class="layui-badge layui-bg-blue">超级管理员</span>';
+                return d.role_name ? '<span class="layui-badge-rim">' + d.role_name + '</span>' : '<span class="layui-badge layui-bg-gray">未分配</span>';
+            }},
             {field: 'create_at', title: '创建时间', sort: true},
             {fixed: 'right', title:'操作', toolbar: '#barDemo', width: 150}
         ]],
@@ -156,12 +181,28 @@ layui.use(['table', 'form', 'layer', 'jquery'], function(){
             success: function(layero, index){
                 $('#formAction').val(action);
                 
+                // 渲染角色下拉框
+                var sel = $('#roleSelect');
+                sel.empty().append('<option value="">暂不分配角色</option>');
+                $.each(allRoles, function(i, item){
+                    sel.append('<option value="'+item.id+'">'+item.name+'</option>');
+                });
+                
                 if(action === 'edit'){
                     // 表单赋值
                     form.val('userForm', {
                         "id": data.id,
-                        "username": data.username
+                        "username": data.username,
+                        "role_id": data.role_id || ""
                     });
+                    
+                    // admin 保护逻辑
+                    if(data.username === 'admin') {
+                        $('input[name="username"]').prop('readonly', true).addClass('layui-disabled');
+                        $('#roleSelect').prop('disabled', true);
+                        sel.empty().append('<option value="">超级管理员 (系统默认)</option>');
+                    }
+                    
                     // 修改模式下密码选填
                     $('#passwordInput').attr('placeholder', '不修改请留空')
                                      .removeAttr('required')
@@ -173,6 +214,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function(){
                                      .attr('lay-verify', 'required');
                     $('#pwdHint').text('');
                 }
+                form.render('select');
                 
                 // 监听提交
                 form.on('submit(saveUser)', function(formData){
