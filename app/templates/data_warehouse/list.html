@@ -1,0 +1,132 @@
+{% extends "../base.html" %}
+
+{% block style %}
+<style>
+    .page-container { padding: 20px; }
+    .toolbar { margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .toolbar h2 { font-weight: bold; color: #333; }
+    .toolbar p { color: #888; font-size: 13px; margin-top: 5px; }
+</style>
+{% end %}
+
+{% block body %}
+<div class="page-container">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <div class="toolbar">
+                <div>
+                    <h2><i class="fas fa-database" style="color:#1e9fff;"></i> 数据仓库</h2>
+                    <p>管理并维护通过"智能瞭望"采集回来的结构化数据</p>
+                </div>
+            </div>
+
+            <!-- 表格工具栏 -->
+            <script type="text/html" id="toolbarDemo">
+                <div class="layui-btn-container">
+                    <button class="layui-btn layui-btn-sm layui-btn-danger" lay-event="batchDel">
+                        <i class="layui-icon layui-icon-delete"></i> 批量删除
+                    </button>
+                    <button class="layui-btn layui-btn-sm layui-bg-blue" lay-event="aiDeep">
+                        <i class="fas fa-brain"></i> AI深度采集 (未开发)
+                    </button>
+                </div>
+            </script>
+
+            <!-- 数据表格 -->
+            <table id="dataTable" lay-filter="dataTable"></table>
+
+            <!-- 行工具栏 -->
+            <script type="text/html" id="barDemo">
+                <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+            </script>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block script %}
+<script>
+    var $ = layui.$;
+    var table = layui.table;
+    var layer = layui.layer;
+    var xsrf = '{{ handler.xsrf_token }}';
+
+    // 渲染表格
+    var tableIns = table.render({
+        elem: '#dataTable',
+        url: '/api/data_warehouse',
+        toolbar: '#toolbarDemo',
+        defaultToolbar: ['filter', 'exports'],
+        page: true,
+        limit: 20,
+        cols: [[
+            {type: 'checkbox', fixed: 'left'},
+            {field: 'id', title: 'ID', width: 80, sort: true},
+            {field: 'source_name', title: '采集来源', width: 120},
+            {field: 'keyword', title: '搜索关键词', width: 120},
+            {field: 'title', title: '文章标题', width: 250, templet: function(d){
+                return '<a href="'+d.url+'" target="_blank" style="color:#1e9fff;">'+d.title+'</a>';
+            }},
+            {field: 'summary', title: '内容摘要', minWidth: 300},
+            {field: 'create_at', title: '采集时间', width: 160, sort: true},
+            {fixed: 'right', title: '操作', toolbar: '#barDemo', width: 80}
+        ]]
+    });
+
+    // 头部工具栏事件
+    table.on('toolbar(dataTable)', function(obj){
+        var checkStatus = table.checkStatus(obj.config.id);
+        var data = checkStatus.data;
+        
+        switch(obj.event){
+            case 'batchDel':
+                if(data.length === 0){
+                    layer.msg('请至少选择一行数据');
+                    return;
+                }
+                layer.confirm('确定要删除选中的 ' + data.length + ' 条数据吗？', function(index){
+                    var ids = data.map(function(item){ return item.id; }).join(',');
+                    $.post('/api/data_warehouse', {
+                        action: 'batch_delete',
+                        ids: ids,
+                        _xsrf: xsrf
+                    }, function(res){
+                        if(res.code === 0){
+                            layer.msg('批量删除成功');
+                            tableIns.reload();
+                        } else {
+                            layer.msg(res.msg, {icon: 2});
+                        }
+                    }, 'json');
+                    layer.close(index);
+                });
+                break;
+            case 'aiDeep':
+                layer.msg('AI深度采集功能将在后续单独任务中完成！', {icon: 4});
+                break;
+        }
+    });
+
+    // 行工具事件
+    table.on('tool(dataTable)', function(obj){
+        var data = obj.data;
+        if(obj.event === 'del'){
+            layer.confirm('确定要删除该条数据吗？', function(index){
+                $.post('/api/data_warehouse', {
+                    action: 'delete',
+                    id: data.id,
+                    _xsrf: xsrf
+                }, function(res){
+                    if(res.code === 0){
+                        obj.del();
+                        layer.msg('删除成功');
+                    } else {
+                        layer.msg(res.msg, {icon: 2});
+                    }
+                }, 'json');
+                layer.close(index);
+            });
+        }
+    });
+</script>
+{% end %}

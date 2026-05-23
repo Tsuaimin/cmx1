@@ -13,25 +13,35 @@ class MenuRepository:
             menus = MenuRepository.get_all_menus()
         else:
             with get_connection() as conn:
-                rows = conn.execute("""
-                    SELECT m.* FROM menus m
-                    INNER JOIN role_menus rm ON m.id = rm.menu_id
-                    WHERE rm.role_id = ?
-                    ORDER BY m.order_num ASC, m.id ASC
-                """, (role_id,)).fetchall()
-            menus = [dict(row) for row in rows]
+                role_row = conn.execute("SELECT code FROM roles WHERE id=?", (role_id,)).fetchone()
+                if role_row and role_row["code"] == "super_admin":
+                    menus = MenuRepository.get_all_menus()
+                else:
+                    rows = conn.execute("""
+                        SELECT m.* FROM menus m
+                        INNER JOIN role_menus rm ON m.id = rm.menu_id
+                        WHERE rm.role_id = ?
+                        ORDER BY m.order_num ASC, m.id ASC
+                    """, (role_id,)).fetchall()
+                    menus = [dict(row) for row in rows]
             
         # Build tree
-        menu_dict = {m['id']: m for m in menus}
-        tree = []
+        menu_dict = {}
+        ordered_ids = []
         for m in menus:
-            m['children'] = []
-            if m['parent_id'] == 0:
+            mm = dict(m)
+            mm["children"] = []
+            menu_dict[mm["id"]] = mm
+            ordered_ids.append(mm["id"])
+
+        tree = []
+        for mid in ordered_ids:
+            m = menu_dict[mid]
+            parent_id = m.get("parent_id", 0) or 0
+            if parent_id == 0 or parent_id not in menu_dict:
                 tree.append(m)
             else:
-                parent = menu_dict.get(m['parent_id'])
-                if parent:
-                    parent['children'].append(m)
+                menu_dict[parent_id]["children"].append(m)
         return tree
 
     @staticmethod

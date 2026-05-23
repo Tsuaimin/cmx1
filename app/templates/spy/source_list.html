@@ -1,0 +1,185 @@
+{% extends "../base.html" %}
+{% block body %}
+<style>
+    body { background-color: #f2f2f2; padding: 15px; }
+    .container { max-width: 100% !important; }
+    .layui-card { margin-bottom: 15px; box-shadow: 0 1px 2px 0 rgba(0,0,0,.05); border-radius: 4px;}
+    .layui-card-header { font-size: 16px; font-weight: bold; border-bottom: 1px solid #f6f6f6; }
+</style>
+
+<div class="layui-card">
+    <div class="layui-card-header">瞭望数据源管理</div>
+    <div class="layui-card-body">
+        <table id="sourceTable" lay-filter="sourceTable"></table>
+    </div>
+</div>
+
+<script type="text/html" id="toolbarDemo">
+    <div class="layui-btn-container">
+        <button class="layui-btn layui-btn-sm layui-btn-normal" lay-event="add">
+            <i class="layui-icon layui-icon-add-1"></i> 新增数据源
+        </button>
+    </div>
+</script>
+
+<script type="text/html" id="barDemo">
+    <a class="layui-btn layui-btn-xs layui-btn-warm" lay-event="edit">编辑</a>
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+</script>
+
+<script type="text/html" id="sourceFormTpl">
+    <div class="admin-layer-content">
+        <form class="layui-form admin-form-container" lay-filter="sourceForm">
+            <input type="hidden" name="id">
+            <input type="hidden" name="action" id="formAction">
+            <input type="hidden" name="_xsrf" value="{{ handler.xsrf_token }}">
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">名称</label>
+                <div class="layui-input-block">
+                    <input type="text" name="name" required lay-verify="required" placeholder="如：百度新闻" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">入口URL</label>
+                <div class="layui-input-block">
+                    <input type="text" name="entry_url" required lay-verify="required" placeholder="支持 {关键字} / {分页步进} 占位符" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">启用</label>
+                <div class="layui-input-block">
+                    <input type="checkbox" name="is_active" lay-skin="switch" lay-text="ON|OFF" value="1">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">Headers</label>
+                <div class="layui-input-block">
+                    <textarea name="request_headers" placeholder="每行一个 Header，格式：Key: Value" class="layui-textarea" style="min-height: 140px;"></textarea>
+                </div>
+            </div>
+
+            <button class="layui-hide" lay-submit lay-filter="saveSource" id="realSaveSourceBtn"></button>
+        </form>
+    </div>
+    <div class="admin-layer-footer">
+        <button class="layui-btn layui-btn-normal layui-btn-sm" onclick="document.getElementById('realSaveSourceBtn').click()">确定</button>
+        <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" onclick="layer.closeAll('page')">取消</button>
+    </div>
+</script>
+{% end %}
+
+{% block script %}
+<script>
+layui.use(['table', 'form', 'layer', 'jquery'], function(){
+    var table = layui.table;
+    var form = layui.form;
+    var layer = layui.layer;
+    var $ = layui.jquery;
+
+    var xsrf = '{{ handler.xsrf_token }}';
+
+    table.render({
+        elem: '#sourceTable',
+        url: '/api/spy_source',
+        toolbar: '#toolbarDemo',
+        defaultToolbar: ['filter', 'exports'],
+        page: { limit: 20 },
+        cols: [[
+            {field: 'id', title: 'ID', width: 80, sort: true, fixed: 'left'},
+            {field: 'name', title: '名称', width: 160},
+            {field: 'entry_url', title: '入口URL', minWidth: 360},
+            {field: 'is_active', title: '状态', width: 110, templet: function(d){
+                return d.is_active === 1 ? '<span class="layui-badge layui-bg-green">启用</span>' : '<span class="layui-badge layui-bg-gray">停用</span>';
+            }},
+            {field: 'create_at', title: '创建时间', width: 180, sort: true},
+            {fixed: 'right', title:'操作', toolbar: '#barDemo', width: 140}
+        ]],
+        parseData: function(res){
+            return {
+                "code": res.code,
+                "msg": res.msg,
+                "count": res.count,
+                "data": res.data
+            };
+        }
+    });
+
+    table.on('toolbar(sourceTable)', function(obj){
+        if(obj.event === 'add'){
+            openForm('add', {});
+        }
+    });
+
+    table.on('tool(sourceTable)', function(obj){
+        var data = obj.data;
+        if(obj.event === 'del'){
+            layer.confirm('确定要删除数据源【' + data.name + '】吗？', {icon: 3, title:'提示'}, function(index){
+                $.post('/api/spy_source', {action: 'delete', id: data.id, _xsrf: xsrf}, function(res){
+                    if(res.code === 0){
+                        obj.del();
+                        layer.msg('删除成功', {icon: 1});
+                    } else {
+                        layer.msg(res.msg, {icon: 2});
+                    }
+                }, 'json');
+                layer.close(index);
+            });
+        } else if(obj.event === 'edit'){
+            openForm('edit', data);
+        }
+    });
+
+    function openForm(action, data){
+        layer.open({
+            type: 1,
+            title: action === 'add' ? '新增数据源' : '编辑数据源',
+            area: ['650px', '520px'],
+            content: $('#sourceFormTpl').html(),
+            success: function(layero, index){
+                $('#formAction').val(action);
+                if(action === 'edit'){
+                    form.val('sourceForm', {
+                        "id": data.id,
+                        "name": data.name,
+                        "entry_url": data.entry_url,
+                        "request_headers": data.request_headers || ""
+                    });
+                    if(data.is_active === 1){
+                        $('input[name="is_active"]').prop('checked', true);
+                    } else {
+                        $('input[name="is_active"]').prop('checked', false);
+                    }
+                } else {
+                    $('input[name="is_active"]').prop('checked', true);
+                }
+                form.render();
+
+                form.on('submit(saveSource)', function(formData){
+                    var reqData = formData.field;
+                    reqData.action = action;
+                    reqData.is_active = reqData.is_active ? 1 : 0;
+                    reqData._xsrf = xsrf;
+
+                    $.post('/api/spy_source', reqData, function(res){
+                        if(res.code === 0){
+                            layer.msg(res.msg, {icon: 1, time: 1000}, function(){
+                                layer.close(index);
+                                table.reload('sourceTable');
+                            });
+                        } else {
+                            layer.msg(res.msg, {icon: 2});
+                        }
+                    }, 'json');
+                    return false;
+                });
+            }
+        });
+    }
+});
+</script>
+{% end %}
+

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>智能瞭望系统 - 搜索与采集</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/dist/bootstrap-5.3.8-dist/bootstrap-5.3.8-dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/dist/fontawesome-free-5.15.4-web/fontawesome-free-5.15.4-web/css/all.min.css">
+    <link rel="stylesheet" href="/static/dist/layui-v2.13.6/layui-v2.13.6/layui/css/layui.css">
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 10vh;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(30, 159, 255, 0.1), transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(0, 242, 254, 0.05), transparent 50%);
+        }
+        .logo-area {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .logo-area h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+        .logo-area p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+        .search-container {
+            width: 100%;
+            max-width: 700px;
+            position: relative;
+        }
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 5px 10px 5px 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        .search-box:focus-within {
+            border-color: rgba(0, 242, 254, 0.5);
+            box-shadow: 0 10px 40px rgba(0, 242, 254, 0.15);
+            background: rgba(30, 41, 59, 0.9);
+        }
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 1.2rem;
+            padding: 12px 10px;
+            outline: none;
+        }
+        .search-input::placeholder { color: #64748b; }
+        .search-btn {
+            background: linear-gradient(90deg, #1e9fff, #00f2fe);
+            border: none;
+            border-radius: 25px;
+            color: #fff;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .search-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+        }
+        .config-panel {
+            margin-top: 30px;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+            backdrop-filter: blur(5px);
+        }
+        .config-title {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .source-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .source-chip {
+            padding: 6px 15px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .source-chip.active {
+            background: rgba(0, 242, 254, 0.15);
+            border-color: #00f2fe;
+            color: #00f2fe;
+        }
+        .params-row {
+            display: flex;
+            gap: 20px;
+            border-top: 1px dashed rgba(255,255,255,0.1);
+            padding-top: 15px;
+        }
+        .param-item {
+            flex: 1;
+        }
+        .param-item label {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+        .param-item input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            outline: none;
+        }
+        .param-item input:focus { border-color: rgba(0, 242, 254, 0.4); }
+        
+        /* 采集日志区 */
+        .log-panel {
+            margin-top: 30px;
+            width: 100%;
+            max-width: 700px;
+            background: #0f172a;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 15px;
+            height: 250px;
+            overflow-y: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            color: #a8b2c1;
+            display: none;
+        }
+        .log-item { margin-bottom: 5px; }
+        .log-item.info { color: #3b82f6; }
+        .log-item.success { color: #10b981; }
+        .log-item.error { color: #ef4444; }
+
+        .result-panel {
+            margin-top: 25px;
+            width: 100%;
+            max-width: 980px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 16px;
+            display: none;
+        }
+        .result-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed rgba(255,255,255,0.12);
+            margin-bottom: 14px;
+        }
+        .result-stats {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+        @media (max-width: 992px) {
+            .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 576px) {
+            .result-grid { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        }
+        .result-card {
+            background: rgba(2, 6, 23, 0.65);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 12px 12px 10px;
+            position: relative;
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .result-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(0, 242, 254, 0.35);
+            box-shadow: 0 10px 26px rgba(0, 242, 254, 0.08);
+        }
+        .result-card.committed {
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 10px 26px rgba(16, 185, 129, 0.08);
+        }
+        .result-check {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+        }
+        .result-title {
+            color: #e2e8f0;
+            font-weight: 700;
+            font-size: 0.98rem;
+            line-height: 1.35;
+            margin-right: 28px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .result-title a {
+            color: inherit;
+            text-decoration: none;
+        }
+        .result-title a:hover { text-decoration: underline; }
+        .result-summary {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .result-meta {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .btn-ghost {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        .btn-ghost:hover { border-color: rgba(0, 242, 254, 0.35); }
+        .btn-primary2 {
+            background: linear-gradient(90deg, #1e9fff, #00f2fe);
+            border: none;
+            color: #fff;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        .btn-primary2:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="logo-area">
+        <h1><i class="fas fa-satellite-dish"></i> 智能瞭望采集</h1>
+        <p>采集结果橱窗展示 · 批量勾选 · 手动入库（存在则更新，不存在则新增）</p>
+    </div>
+
+    <div class="search-container">
+        <div class="search-box">
+            <i class="fas fa-search" style="color: #64748b; font-size: 1.2rem;"></i>
+            <input type="text" id="keyword" class="search-input" placeholder="输入你想瞭望的关键词，例如：人工智能 最新进展" autocomplete="off">
+            <button class="search-btn" id="startBtn" onclick="startSpy()">
+                <i class="fas fa-bolt"></i> 启动采集
+            </button>
+        </div>
+
+        <div class="config-panel">
+            <div class="config-title">
+                <i class="fas fa-sliders-h"></i> 瞭望源与规则配置
+            </div>
+            
+            <div class="source-chips" id="sourceContainer">
+                <!-- JS 动态渲染来源 -->
+            </div>
+
+            <div class="params-row">
+                <div class="param-item">
+                    <label>采集最大页数 (建议 1-5)</label>
+                    <input type="number" id="maxPages" value="1" min="1" max="10">
+                </div>
+                <div class="param-item">
+                    <label>每页分页步进 (如百度默认10)</label>
+                    <input type="number" id="pageStep" value="10" min="1">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="log-panel" id="logPanel"></div>
+    <div class="result-panel" id="resultPanel">
+        <div class="result-toolbar">
+            <div class="result-stats" id="resultStats">候选数据：0 条 · 已选择：0 条</div>
+            <div class="result-actions">
+                <button type="button" class="btn-ghost" id="toggleAllBtn" onclick="toggleSelectAll()">全选</button>
+                <button type="button" class="btn-primary2" id="commitBtn" onclick="commitSelected()" disabled>新增到数据仓库</button>
+            </div>
+        </div>
+        <div class="result-grid" id="resultGrid"></div>
+    </div>
+
+    <script src="/static/dist/layui-v2.13.6/layui-v2.13.6/layui/layui.js"></script>
+    <script>
+        var $ = layui.$;
+        var layer = layui.layer;
+        var selectedSourceId = null;
+        var xsrf = '{{ handler.xsrf_token }}';
+        var collectedMap = {};
+        var selectedMap = {};
+        var committedMap = {};
+
+        $(function(){
+            // 初始化加载启用的数据源
+            $.get('/api/spy_source', {action: 'active_list'}, function(res){
+                if(res.code === 0 && res.data.length > 0) {
+                    var html = '';
+                    $.each(res.data, function(i, item){
+                        // 默认选中第一个
+                        var activeClass = i === 0 ? 'active' : '';
+                        if(i === 0) selectedSourceId = item.id;
+                        html += `<div class="source-chip ${activeClass}" data-id="${item.id}" onclick="selectSource(this)">
+                                    <i class="fas fa-globe-asia"></i> ${item.name}
+                                 </div>`;
+                    });
+                    $('#sourceContainer').html(html);
+                } else {
+                    $('#sourceContainer').html('<span style="color:#ef4444;">暂无可用的采集源，请在后台配置。</span>');
+                }
+            }, 'json');
+        });
+
+        function selectSource(elem) {
+            $('.source-chip').removeClass('active');
+            $(elem).addClass('active');
+            selectedSourceId = $(elem).data('id');
+        }
+
+        function appendLog(msg, type) {
+            var colorClass = type || 'info';
+            var time = new Date().toLocaleTimeString();
+            $('#logPanel').show().append(`<div class="log-item ${colorClass}">[${time}] ${msg}</div>`);
+            var lp = document.getElementById('logPanel');
+            lp.scrollTop = lp.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getItemKey(item) {
+            return String(item.source_id) + '||' + String(item.url || '');
+        }
+
+        function updateStats() {
+            var total = Object.keys(collectedMap).length;
+            var selected = Object.keys(selectedMap).length;
+            $('#resultStats').text(`候选数据：${total} 条 · 已选择：${selected} 条`);
+            $('#commitBtn').prop('disabled', selected === 0);
+        }
+
+        function resetResults() {
+            collectedMap = {};
+            selectedMap = {};
+            committedMap = {};
+            $('#resultGrid').empty();
+            $('#resultPanel').hide();
+            $('#toggleAllBtn').text('全选');
+            updateStats();
+        }
+
+        function renderItem(item) {
+            var key = getItemKey(item);
+            var title = escapeHtml(item.title || '');
+            var url = escapeHtml(item.url || '');
+            var summary = escapeHtml(item.summary || '');
+            var keyword = escapeHtml(item.keyword || '');
+            var committedClass = committedMap[key] ? 'committed' : '';
+            var checked = selectedMap[key] ? 'checked' : '';
+
+            var html = `
+                <div class="result-card ${committedClass}" id="card_${encodeURIComponent(key)}">
+                    <div class="form-check result-check">
+                        <input class="form-check-input item-check" type="checkbox" data-key="${escapeHtml(key)}" ${checked}>
+                    </div>
+                    <div class="result-title">
+                        <a href="${url}" target="_blank" rel="noreferrer">${title}</a>
+                    </div>
+                    <div class="result-summary">${summary || '（无摘要）'}</div>
+                    <div class="result-meta">
+                        <span title="关键词">${keyword ? ('#' + keyword) : ''}</span>
+                        <span title="来源ID">SID:${escapeHtml(item.source_id)}</span>
+                    </div>
+                </div>
+            `;
+            $('#resultGrid').append(html);
+        }
+
+        $('#resultGrid').on('change', '.item-check', function(){
+            var key = $(this).data('key');
+            if(this.checked) {
+                selectedMap[key] = true;
+            } else {
+                delete selectedMap[key];
+            }
+            updateStats();
+        });
+
+        function toggleSelectAll() {
+            var keys = Object.keys(collectedMap);
+            if(keys.length === 0) return;
+            var allSelected = keys.length > 0 && keys.every(function(k){ return !!selectedMap[k]; });
+            if(allSelected) {
+                selectedMap = {};
+                $('.item-check').prop('checked', false);
+                $('#toggleAllBtn').text('全选');
+            } else {
+                keys.forEach(function(k){ selectedMap[k] = true; });
+                $('.item-check').prop('checked', true);
+                $('#toggleAllBtn').text('取消全选');
+            }
+            updateStats();
+        }
+
+        function commitSelected() {
+            var keys = Object.keys(selectedMap);
+            if(keys.length === 0) return layer.msg('请先勾选要入库的数据', {icon: 0, anim: 6});
+            var items = keys.map(function(k){ return collectedMap[k]; }).filter(Boolean);
+            if(items.length === 0) return layer.msg('勾选数据为空', {icon: 0, anim: 6});
+
+            var loading = layer.load(2, {shade: [0.35, '#000']});
+            $.post('/api/spy/commit', {items: JSON.stringify(items), _xsrf: xsrf}, function(res){
+                layer.close(loading);
+                if(res.code === 0) {
+                    var d = res.data || {};
+                    layer.msg(`入库完成：新增 ${d.inserted || 0} 条，更新 ${d.updated || 0} 条`, {icon: 1});
+                    keys.forEach(function(k){
+                        committedMap[k] = true;
+                        var cardId = 'card_' + encodeURIComponent(k);
+                        $('#' + cardId).addClass('committed');
+                    });
+                } else {
+                    layer.msg(res.msg || '入库失败', {icon: 2});
+                }
+            }, 'json').fail(function(){
+                layer.close(loading);
+                layer.msg('入库请求失败，请检查网络或服务端日志', {icon: 2});
+            });
+        }
+
+        function startSpy() {
+            var keyword = $('#keyword').val().trim();
+            if(!keyword) return layer.msg('请输入要采集的关键词', {icon: 0, anim: 6});
+            if(!selectedSourceId) return layer.msg('请选择采集源', {icon: 0, anim: 6});
+
+            var maxPages = parseInt($('#maxPages').val()) || 1;
+            var pageStep = parseInt($('#pageStep').val()) || 10;
+
+            $('#startBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> 采集中...');
+            $('#logPanel').empty();
+            resetResults();
+            appendLog('🚀 启动智能瞭望采集引擎...', 'info');
+            appendLog(`🎯 目标: [${keyword}] | 最大页数: ${maxPages}`, 'info');
+
+            // 通过 SSE 发起流式请求以获取实时进度
+            var eventSourceUrl = `/api/spy/run?source_id=${selectedSourceId}&keyword=${encodeURIComponent(keyword)}&max_pages=${maxPages}&page_step=${pageStep}`;
+            
+            var source = new EventSource(eventSourceUrl);
+            
+            source.onmessage = function(e) {
+                var data = JSON.parse(e.data);
+                if(data.type === 'log') {
+                    appendLog(data.msg, data.level);
+                } else if(data.type === 'item') {
+                    var item = data.data || {};
+                    var key = getItemKey(item);
+                    if(!key || collectedMap[key]) return;
+                    collectedMap[key] = item;
+                    $('#resultPanel').show();
+                    renderItem(item);
+                    updateStats();
+                } else if(data.type === 'done') {
+                    appendLog(`✅ 采集任务完成！共获得 ${data.count} 条候选数据，请在橱窗中勾选后手动入库。`, 'success');
+                    source.close();
+                    $('#startBtn').prop('disabled', false).html('<i class="fas fa-bolt"></i> 启动采集');
+                } else if(data.type === 'error') {
+                    appendLog(`❌ 发生错误: ${data.msg}`, 'error');
+                    source.close();
+                    $('#startBtn').prop('disabled', false).html('<i class="fas fa-bolt"></i> 重新采集');
+                }
+            };
+
+            source.onerror = function(e) {
+                appendLog('⚠️ 连接中断或采集结束', 'error');
+                source.close();
+                $('#startBtn').prop('disabled', false).html('<i class="fas fa-bolt"></i> 启动采集');
+            };
+        }
+    </script>
+</body>
+</html>

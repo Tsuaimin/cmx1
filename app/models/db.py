@@ -72,3 +72,58 @@ def init_db():
 			)
 			"""
 		)
+		
+		# 建立模型引擎表 (ai_models)
+		conn.execute(
+			"""
+			CREATE TABLE IF NOT EXISTS ai_models(
+				id integer primary key autoincrement,
+				name varchar(100) not null,         -- 别名/展示名
+				model_name varchar(100) not null,   -- API实际调用的模型名称 (如 deepseek-v3)
+				api_key varchar(255) not null,
+				base_url varchar(255) not null,
+				is_default integer default 0,       -- 1为系统默认全局优先调用
+				total_tokens integer default 0,     -- token消耗统计
+				create_at datetime default current_timestamp
+			)
+			"""
+		)
+
+		# 建立瞭望数据源管理表 (spy_sources)
+		conn.execute(
+			"""
+			CREATE TABLE IF NOT EXISTS spy_sources(
+				id integer primary key autoincrement,
+				name varchar(100) not null,          -- 来源名称，如"百度新闻"
+				entry_url text not null,             -- 采集入口 URL 模板
+				request_headers text not null,       -- JSON 格式存储的 Headers
+				is_active integer default 1,         -- 是否启用
+				create_at datetime default current_timestamp
+			)
+			"""
+		)
+
+		# 建立数据仓库表 (spy_data)
+		conn.execute(
+			"""
+			CREATE TABLE IF NOT EXISTS spy_data(
+				id integer primary key autoincrement,
+				source_id integer not null,          -- 关联的 spy_sources.id
+				keyword varchar(255) not null,       -- 采集时用的关键词
+				title text not null,                 -- 抓取到的标题
+				url text not null,                   -- 抓取到的目标链接
+				summary text,                        -- 抓取到的摘要或正文
+				create_at datetime default current_timestamp,
+				update_at datetime
+			)
+			"""
+		)
+
+		# 历史版本兼容：老表没有 update_at 时补列
+		try:
+			conn.execute("ALTER TABLE spy_data ADD COLUMN update_at datetime")
+		except sqlite3.OperationalError:
+			pass
+
+		# 防止重复入库：同一来源下 URL 唯一
+		conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_spy_data_source_url ON spy_data(source_id, url)")
