@@ -1,10 +1,94 @@
 {% extends "base.html" %}
 {% block body %}
-<h3>后台页面</h3>
+<style>
+    /* 覆盖 base.html 容器样式以适应满屏的 Admin 布局 */
+    .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100%;
+        height: 100%;
+    }
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+    }
+    .layui-layout-admin .layui-logo {
+        width: 220px;
+        background: #20222A !important;
+        color: #fff;
+        font-weight: bold;
+        font-size: 18px;
+    }
+    .layui-layout-admin .layui-header {
+        background-color: #23262E;
+    }
+    .layui-layout-admin .layui-side {
+        width: 220px;
+        background-color: #20222A;
+    }
+    .layui-body {
+        left: 220px;
+        bottom: 0;
+    }
+    .layui-nav-tree {
+        width: 220px;
+    }
+</style>
 
-<form action="/auth/logout" method="post">
-	{% module xsrf_form_html() %}
-	<button type="submit">退出</button>
-</form>
-<div>{{ username }}</div>
+<div class="layui-layout layui-layout-admin">
+    <div class="layui-header">
+        <div class="layui-logo layui-hide-xs">AI智能瞭望系统</div>
+        <!-- 头部区域（可配合layui 已有的水平导航） -->
+        <ul class="layui-nav layui-layout-left">
+            <li class="layui-nav-item layui-hide-xs"><a href="javascript:;" onclick="document.getElementById('content_iframe').src='/dashboard';">控制台</a></li>
+        </ul>
+        <ul class="layui-nav layui-layout-right">
+            <li class="layui-nav-item layui-hide layui-show-md-inline-block">
+                <a href="javascript:;">
+                    <i class="layui-icon layui-icon-username"></i>
+                    {{ username }}
+                </a>
+                <dl class="layui-nav-child">
+                    <dd><a href="javascript:;" onclick="document.getElementById('logout-form').submit();">退出登录</a></dd>
+                </dl>
+                <form id="logout-form" action="/auth/logout" method="post" style="display:none;">
+                    {% module xsrf_form_html() %}
+                </form>
+            </li>
+        </ul>
+    </div>
+  
+    <div class="layui-side layui-bg-black">
+        <div class="layui-side-scroll">
+            <!-- 左侧导航区域（可配合layui已有的垂直导航） -->
+            <ul class="layui-nav layui-nav-tree" lay-filter="nav-side">
+                <li class="layui-nav-item layui-nav-itemed">
+                    <a href="javascript:;"><i class="layui-icon layui-icon-set" style="margin-right: 8px;"></i>系统管理</a>
+                    <dl class="layui-nav-child">
+                        <dd><a href="/user/list" target="content_iframe"><i class="layui-icon layui-icon-user" style="margin-right: 8px;"></i>用户管理</a></dd>
+                        <dd><a href="javascript:;"><i class="layui-icon layui-icon-app" style="margin-right: 8px;"></i>功能管理 (待开发)</a></dd>
+                        <dd><a href="javascript:;"><i class="layui-icon layui-icon-auz" style="margin-right: 8px;"></i>权限管理 (待开发)</a></dd>
+                    </dl>
+                </li>
+            </ul>
+        </div>
+    </div>
+  
+    <div class="layui-body">
+        <!-- 内容主体区域 -->
+        <iframe name="content_iframe" id="content_iframe" src="/dashboard" style="width:100%; height:100%; border:none;"></iframe>
+    </div>
+</div>
+{% end %}
+
+{% block script %}
+<script>
+layui.use(['element', 'layer'], function(){
+    var element = layui.element;
+    var layer = layui.layer;
+});
+</script>
 {% end %}

@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ static_url('dist/bootstrap-5.3.8-dist/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
     
     <!-- 引入 Layui -->
-    <link rel="stylesheet" href="{{ static_url('dist/layui-v2.13.6/layui/css/layui.css') }}">
+    <link rel="stylesheet" href="{{ static_url('dist/layui-v2.13.6/layui-v2.13.6/layui/css/layui.css') }}">
     
     <!-- 引入 FontAwesome -->
     <link rel="stylesheet" href="{{ static_url('dist/fontawesome-free-5.15.4-web/fontawesome-free-5.15.4-web/css/all.min.css') }}">
@@ -30,9 +30,11 @@
     <script src="{{ static_url('dist/bootstrap-5.3.8-dist/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
     
     <!-- 引入 Layui JS -->
-    <script src="{{ static_url('dist/layui-v2.13.6/layui/layui.js') }}"></script>
+    <script src="{{ static_url('dist/layui-v2.13.6/layui-v2.13.6/layui/layui.js') }}"></script>
 
     <!-- 项目基础脚本 -->
     <script src="{{ static_url('js/base.js') }}"></script>
+    
+    {% block script %}{% end %}
 </body>
 </html>

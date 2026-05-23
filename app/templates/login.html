@@ -1,16 +1,108 @@
 {% extends "base.html" %}
 {% block body %}
-<h3>登录1</h3>
+<style>
+    /* 覆盖基础容器样式，实现沉浸式全屏 */
+    .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100vw;
+        height: 100vh;
+    }
+    body {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+    }
+    .login-wrapper {
+        width: 100%;
+        max-width: 400px;
+        padding: 15px;
+    }
+    .login-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 12px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        padding: 40px 30px;
+        transition: transform 0.3s ease;
+    }
+    .login-card:hover {
+        transform: translateY(-5px);
+    }
+    .login-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .login-header h2 {
+        color: #333;
+        font-weight: 600;
+        font-size: 26px;
+        margin-bottom: 10px;
+    }
+    .login-header p {
+        color: #777;
+        font-size: 14px;
+    }
+    .layui-input-prefix {
+        color: #666;
+    }
+    .layui-btn-fluid {
+        border-radius: 6px;
+        font-size: 16px;
+        height: 44px;
+        line-height: 44px;
+    }
+</style>
 
-{% if error %}
-<div class="error">{{ error }}</div>
+<div class="login-wrapper">
+    <div class="login-card">
+        <div class="login-header">
+            <h2>AI智能瞭望系统</h2>
+            <p>管理平台登录</p>
+        </div>
+        
+        {% if error %}
+        <div class="alert alert-danger text-center" role="alert" style="padding: 10px; margin-bottom: 20px;">
+            {{ error }}
+        </div>
+        {% end %}
+        
+        <form class="layui-form" method="post" action="/auth/login">
+            {% module xsrf_form_html() %}
+            <div class="layui-form-item">
+                <div class="layui-input-wrap">
+                    <div class="layui-input-prefix">
+                        <i class="layui-icon layui-icon-username"></i>
+                    </div>
+                    <input type="text" name="username" value="admin" required lay-verify="required" placeholder="请输入用户名" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            
+            <div class="layui-form-item">
+                <div class="layui-input-wrap">
+                    <div class="layui-input-prefix">
+                        <i class="layui-icon layui-icon-password"></i>
+                    </div>
+                    <input type="password" name="password" value="admin888" required lay-verify="required" placeholder="请输入密码" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            
+            <div class="layui-form-item" style="margin-top: 30px;">
+                <button class="layui-btn layui-btn-fluid layui-btn-normal" lay-submit lay-filter="loginSubmit">登 录</button>
+            </div>
+        </form>
+    </div>
+</div>
 {% end %}
 
-<form method="post" action="/auth/login">
-<input name="username">
-<input name="password">
-<button type="submit">登录admin</button>
-{% module xsrf_form_html() %}
-</form>
-
+{% block script %}
+<script>
+layui.use(['form'], function(){
+    var form = layui.form;
+    // 表单验证和提交可以交给默认机制，也可以在这里拦截
+});
+</script>
 {% end %}

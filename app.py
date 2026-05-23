@@ -10,9 +10,11 @@ from tornado.httpserver import HTTPServer
 # from app.controllers.base import BaseHandler
 # 引入auth - controller层
 from app.controllers.auth import LoginHandler,LogoutHandler
-from app.controllers.home import IndexHandler
+from app.controllers.home import IndexHandler, DashboardHandler
+from app.controllers.user import UserPageHandler, UserApiHandler
 # 引入db - model层
 from app.models.db import init_db
+from app.models.user import UserRepository
 
 # class HealthHandler(tornado.web.RequestHandler):
 # 	def get(self):
@@ -76,8 +78,11 @@ def make_app():
 	)
 	return tornado.web.Application([
 			(r"/",IndexHandler),
+			(r"/dashboard", DashboardHandler),
 			(r"/auth/login",LoginHandler),
-			(r"/auth/logout",LogoutHandler)
+			(r"/auth/logout",LogoutHandler),
+			(r"/user/list", UserPageHandler),
+			(r"/api/user", UserApiHandler)
 		],
 		**settings
 	)
@@ -85,6 +90,10 @@ def make_app():
 if __name__ == "__main__":
 	# 启动服务之前,检查并初始化数据库表
 	init_db()
+	# 注入默认管理员
+	if not UserRepository.get_user_by_username("admin"):
+		UserRepository.create_user("admin", "admin888")
+		
 	app = make_app()
 	server = HTTPServer(app)
 	server.bind(10086)

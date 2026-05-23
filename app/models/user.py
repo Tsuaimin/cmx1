@@ -40,3 +40,45 @@ class UserRepository:
 
 		salt = bytes.fromhex(row["salt"])
 		return _hash_password(password,salt) == row["password_hash"]
+
+	# 分页获取用户列表
+	@staticmethod
+	def get_users_list(page: int, limit: int):
+		offset = (page - 1) * limit
+		with get_connection() as conn:
+			rows = conn.execute("SELECT id, username, create_at FROM users ORDER BY id DESC LIMIT ? OFFSET ?", (limit, offset)).fetchall()
+			total = conn.execute("SELECT COUNT(1) as cnt FROM users").fetchone()["cnt"]
+		return [dict(row) for row in rows], total
+
+	# 删除单用户
+	@staticmethod
+	def delete_user(user_id: int) -> bool:
+		with get_connection() as conn:
+			conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
+		return True
+
+	# 批量删除用户
+	@staticmethod
+	def delete_users(user_ids: list) -> bool:
+		if not user_ids: 
+			return False
+		placeholders = ",".join("?" * len(user_ids))
+		with get_connection() as conn:
+			conn.execute(f"DELETE FROM users WHERE id IN ({placeholders})", user_ids)
+		return True
+
+	# 修改用户
+	@staticmethod
+	def update_user(user_id: int, username: str, password: str = None) -> bool:
+		try:
+			with get_connection() as conn:
+				if password:
+					salt = secrets.token_bytes(16)
+					password_hash = _hash_password(password, salt)
+					conn.execute("UPDATE users SET username=?, password_hash=?, salt=? WHERE id=?", 
+								 (username, password_hash, salt.hex(), user_id))
+				else:
+					conn.execute("UPDATE users SET username=? WHERE id=?", (username, user_id))
+			return True
+		except sqlite3.IntegrityError:
+			return False
