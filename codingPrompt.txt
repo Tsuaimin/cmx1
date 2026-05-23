@@ -51,6 +51,60 @@ print(response.choices[0].message.content)
 以下为APIkey:
 apikey=sk-aigc-ccc9d8b95e5673fec23272d26b73ca940002520f
 
+任务五:
+继续后端-管理侧功能模块的开发
+- 瞭望管理:这是一个通过大模型+AI实现的智能数据采集模块，支持新增瞭望数据源管理和采集功能，以下为具体功能需求或要求：
+-- 瞭望数据源管理:该功能是一个动态可视化规则配置功能，支持新增/删除/修改采集源的规则，我这里给你提供一个采集源，你通过分析实现动态管理，如下：
+```
+百度新闻采集源：
+1、采集入口URL：
+https://www.baidu.com/s?rtt=1&bsst=1&cl=2&tn=news&rsv_dl=ns_pc&word={关键字}
+https://www.baidu.com/s?rtt=1&bsst=1&cl=2&tn=news&rsv_dl=ns_pc&word={关键字}&pn={分页步进，默认0=第一页，10=第二页，20=第三页……}
+2、采集requestheader:
+GET /s?rtt=1&bsst=1&cl=2&tn=news&rsv_dl=ns_pc&word=%E5%9B%9B%E5%B7%9D%E5%86%9C%E4%B8%9A%E5%A4%A7%E5%AD%A6 HTTP/1.1
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+Accept-Encoding: gzip, deflate, br, zstd
+Accept-Language: zh-CN,zh;q=0.9
+Cache-Control: no-cache
+Connection: keep-alive
+Cookie: BIDUPSID=5CFCC8D701BF7571598CE9F66EE8E6B5; PSTM=1775407070; BD_UPN=1a314753; BAIDUID=5CFCC8D701BF75717E6B8B51D00D380F:SL=0:NR=10:FG=1; BDUSS=dHWmQ2Tmo4Z3ptWmxqbEpKa2VSelZ6WWxFMFRHcS1zYjRRWTFpYUF4en5HaTFxRVFBQUFBJCQAAAAAAAAAAAEAAACr7QECeWFuZ2FodWkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP-NBWr~jQVqdz; BDUSS_BFESS=dHWmQ2Tmo4Z3ptWmxqbEpKa2VSelZ6WWxFMFRHcS1zYjRRWTFpYUF4en5HaTFxRVFBQUFBJCQAAAAAAAAAAAEAAACr7QECeWFuZ2FodWkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP-NBWr~jQVqdz; MCITY=-%3A; H_WISE_SIDS_BFESS=63143_67861_68166_69006_69372_69446_69430_69455_69593_69769_69797_69780_69843_69912_69948_69961_69998_70012_70050_70086_70117_70152_70126_70156_70228_70261_70184_70244_70201_70271_68739_70322_69921_70356_70142_70420_70422; H_PS_PSSID=63143_67861_68166_69006_69372_69593_69769_69797_69780_69843_69912_69948_69961_69998_70012_70050_70086_70117_70152_70126_70156_70228_70261_70184_70244_70201_70271_68739_70322_69921_70356_70142_70420_70422_70465_70475_70471_70478; BA_HECTOR=818ka48lal8125002g052l8021a1011l12lpf29; BAIDUID_BFESS=5CFCC8D701BF75717E6B8B51D00D380F:SL=0:NR=10:FG=1; ZFY=jCPX3LScArdnDio:A4EZsFVTRAkjhjvCD:BlOoX8ey:A2w:C; BDRCVFR[feWj1Vr5u3D]=I67x6TjHwwYf0; delPer=0; BD_CK_SAM=1; PSINO=6; BDRCVFR[S_ukKV6dOkf]=mk3SLVN4HKm; PAD_BROWSER=1; BDORZ=FFFB88E999055A3F8A630C64834BD6D0; baikeVisitId=d700f4e4-26f6-4a31-a60e-d11476f55f7f; COOKIE_SESSION=1609_1_8_8_5_18_1_1_6_6_3_2_17027_0_0_0_1779521241_1779441953_1779522716%7C9%23690429_27_1779441946%7C9; ab_sr=1.0.1_ODU4YjBkODI0MGVjOGVlOTk5MjExMjFhZWU1ZTMzOGZhNDg4MDIzYTcwYzAwODU5ZGZhNDk1ZDk1ZDZkZjVlMjNiMDYwYTNjNDIyMGU3N2M2OWU3OTEyZWNhMzcyYTRkMzE0Njk0MjUyYmEyNDYwNzQ0OTgwOTZkMDliYTU2YzAzYTcyOTk4YjU4MjZlNWFkNWIxNzIxY2UxMTI3MDk4N2JjYTJlNjhiNzY0ZDAzNGQ1ZjA5M2U2OGRkYTU4YjUw; sug=3; sugstore=0; ORIGIN=0; SMARTINPUT=1; bdime=0; pcMainBoxRec=1; H_WISE_SIDS=63143_67861_68166_69006_69372_69593_69769_69797_69780_69843_69912_69948_69961_69998_70012_70050_70086_70117_70152_70126_70156_70228_70261_70184_70244_70201_70271_68739_70322_69921_70356_70142_70420_70422_70465_70475_70471_70478; BDSVRTM=0
+Host: www.baidu.com
+Pragma: no-cache
+Referer: https://news.baidu.com/
+Sec-Fetch-Dest: document
+Sec-Fetch-Mode: navigate
+Sec-Fetch-Site: same-site
+Sec-Fetch-User: ?1
+Upgrade-Insecure-Requests: 1
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36 QQBrowser/21.1.8743.400
+sec-ch-ua: "Not)A;Brand";v="8", "Chromium";v="138"
+sec-ch-ua-mobile: ?0
+sec-ch-ua-platform: "Windows"
+```
+根据以上采集源，你需要开发一套可动态接收参数的功能模块，以提供后续批量采集功能时调用。
+-- 瞭望采集：开发一个类似搜索引擎的界面，输入框下方提供采集源的动态选择功能（开关样式），该界面要求独立设计风格，不与layui风格同步，炫酷，好看，用户交互体验简单，另外在采集源的选择面板下，提供参数配置：一次有效采集数量和页数（与URL中的参数同步）
+-- 瞭望采集到的数据，保存到sqlite数据库表中
+- 数据仓库：以列表显示通过瞭望采集到的数据，一页20条分页，功能：
+-- 删除/批量删除
+-- AI深度采集（后续单独任务完成）
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

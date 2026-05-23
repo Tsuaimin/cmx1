@@ -1,16 +1,26 @@
 {% extends "../base.html" %}
-{% block body %}
+{% block style %}
 <style>
-    body { background-color: #f2f2f2; padding: 15px; }
-    .container { max-width: 100% !important; }
-    .layui-card { margin-bottom: 15px; box-shadow: 0 1px 2px 0 rgba(0,0,0,.05); border-radius: 4px;}
-    .layui-card-header { font-size: 16px; font-weight: bold; border-bottom: 1px solid #f6f6f6; }
+    .page-container { padding: 20px; }
+    .toolbar { margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .toolbar h2 { font-weight: bold; color: #333; }
+    .toolbar p { color: #888; font-size: 13px; margin-top: 5px; }
 </style>
+{% end %}
 
-<div class="layui-card">
-    <div class="layui-card-header">角色与权限管理</div>
-    <div class="layui-card-body">
-        <table id="roleTable" lay-filter="roleTable"></table>
+{% block body %}
+<div class="page-container">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <div class="toolbar">
+                <div>
+                    <h2><i class="fas fa-user-shield" style="color:#1e9fff;"></i> 角色与权限管理</h2>
+                    <p>通过角色绑定菜单权限，控制不同用户可见模块与操作范围</p>
+                </div>
+            </div>
+
+            <table id="roleTable" lay-filter="roleTable"></table>
+        </div>
     </div>
 </div>
 

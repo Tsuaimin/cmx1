@@ -12,14 +12,14 @@
     <link rel="stylesheet" href="{{ static_url('dist/layui-v2.13.6/layui-v2.13.6/layui/css/layui.css') }}">
     
     <!-- 引入 FontAwesome -->
-    <link rel="stylesheet" href="{{ static_url('dist/fontawesome-free-5.15.4-web/fontawesome-free-5.15.4-web/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ static_url('dist/fontawesome-free-5.15.4-web/fontawesome-free-5.15.4-web/css/svg-with-js.min.css') }}">
 
     <!-- 项目基础样式 -->
     <link rel="stylesheet" href="{{ static_url('css/base.css') }}">
     {% block style %}{% end %}
 </head>
 <body>
-    <div class="container">
+    <div class="container-fluid px-2">
         {% block body %}{% end %}
     </div>
 
@@ -28,6 +28,9 @@
     
     <!-- 引入 Layui JS -->
     <script src="{{ static_url('dist/layui-v2.13.6/layui-v2.13.6/layui/layui.js') }}"></script>
+
+    <!-- 引入 FontAwesome JS（使用 SVG 渲染，避免依赖 webfonts 资源） -->
+    <script defer src="{{ static_url('dist/fontawesome-free-5.15.4-web/fontawesome-free-5.15.4-web/js/all.min.js') }}"></script>
 
     <!-- 项目基础脚本 -->
     <script src="{{ static_url('js/base.js') }}"></script>

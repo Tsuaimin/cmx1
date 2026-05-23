@@ -8,6 +8,57 @@ html,body {
     width: 100%;
 }
 
+.container-fluid{
+    max-width: 100%;
+}
+
+html{
+    scrollbar-width: thin;
+    scrollbar-color: rgba(120, 144, 170, 0.55) rgba(255, 255, 255, 0);
+}
+
+*::-webkit-scrollbar{
+    width: 6px;
+    height: 8px;
+}
+*::-webkit-scrollbar-track{
+    background: rgba(255, 255, 255, 0);
+}
+*::-webkit-scrollbar-thumb{
+    background: rgba(120, 144, 170, 0.38);
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0);
+    background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover{
+    background: rgba(120, 144, 170, 0.58);
+    border: 2px solid rgba(255, 255, 255, 0);
+    background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:active{
+    background: rgba(0, 242, 254, 0.62);
+    border: 2px solid rgba(255, 255, 255, 0);
+    background-clip: padding-box;
+}
+*::-webkit-scrollbar-corner{
+    background: rgba(255, 255, 255, 0);
+}
+
+.log-panel::-webkit-scrollbar-thumb,
+.chat-box::-webkit-scrollbar-thumb,
+.admin-layer-content::-webkit-scrollbar-thumb{
+    background: rgba(0, 242, 254, 0.20);
+    border: 2px solid rgba(255, 255, 255, 0);
+    background-clip: padding-box;
+}
+.log-panel::-webkit-scrollbar-thumb:hover,
+.chat-box::-webkit-scrollbar-thumb:hover,
+.admin-layer-content::-webkit-scrollbar-thumb:hover{
+    background: rgba(0, 242, 254, 0.36);
+    border: 2px solid rgba(255, 255, 255, 0);
+    background-clip: padding-box;
+}
+
 .error{
     color: red;
 }

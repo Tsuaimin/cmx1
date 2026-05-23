@@ -1,16 +1,26 @@
 {% extends "../base.html" %}
-{% block body %}
+{% block style %}
 <style>
-    body { background-color: #f2f2f2; padding: 15px; }
-    .container { max-width: 100% !important; }
-    .layui-card { margin-bottom: 15px; box-shadow: 0 1px 2px 0 rgba(0,0,0,.05); border-radius: 4px;}
-    .layui-card-header { font-size: 16px; font-weight: bold; border-bottom: 1px solid #f6f6f6; }
+    .page-container { padding: 20px; }
+    .toolbar { margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .toolbar h2 { font-weight: bold; color: #333; }
+    .toolbar p { color: #888; font-size: 13px; margin-top: 5px; }
 </style>
+{% end %}
 
-<div class="layui-card">
-    <div class="layui-card-header">瞭望数据源管理</div>
-    <div class="layui-card-body">
-        <table id="sourceTable" lay-filter="sourceTable"></table>
+{% block body %}
+<div class="page-container">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <div class="toolbar">
+                <div>
+                    <h2><i class="fas fa-rss" style="color:#1e9fff;"></i> 瞭望数据源管理</h2>
+                    <p>配置采集入口 URL 模板与请求 Headers，并控制启用/停用</p>
+                </div>
+            </div>
+
+            <table id="sourceTable" lay-filter="sourceTable"></table>
+        </div>
     </div>
 </div>
 
@@ -182,4 +192,3 @@ layui.use(['table', 'form', 'layer', 'jquery'], function(){
 });
 </script>
 {% end %}
-

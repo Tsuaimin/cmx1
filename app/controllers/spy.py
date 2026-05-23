@@ -4,6 +4,8 @@ import urllib.parse
 import asyncio
 import re
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from bs4 import BeautifulSoup
 from app.controllers.base import BaseHandler
 from app.models.spy_source import SpySourceRepository
@@ -48,6 +50,16 @@ class SpyRunApiHandler(BaseHandler):
                     headers_dict[key] = v.strip()
         except Exception:
             pass
+        
+        def ensure_header(headers: dict, key: str, value: str):
+            for k in headers.keys():
+                if k.lower() == key.lower():
+                    return
+            headers[key] = value
+
+        ensure_header(headers_dict, "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36")
+        ensure_header(headers_dict, "Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+        ensure_header(headers_dict, "Accept-Language", "zh-CN,zh;q=0.9")
 
         import tornado.ioloop
         total_items = 0
@@ -68,10 +80,31 @@ class SpyRunApiHandler(BaseHandler):
 
             def fetch_data():
                 try:
-                    res = requests.get(target_url, headers=headers_dict, timeout=15)
+                    session = requests.Session()
+                    retry = Retry(
+                        total=2,
+                        connect=2,
+                        read=2,
+                        status=2,
+                        backoff_factor=0.6,
+                        status_forcelist=(429, 500, 502, 503, 504),
+                        allowed_methods=frozenset(["GET"])
+                    )
+                    adapter = HTTPAdapter(max_retries=retry, pool_connections=10, pool_maxsize=10)
+                    session.mount("https://", adapter)
+                    session.mount("http://", adapter)
+                    res = session.get(target_url, headers=headers_dict, timeout=(8, 25))
                     res.encoding = res.apparent_encoding or "utf-8"
                     text = res.text or ""
                     return {"ok": res.status_code == 200, "status": res.status_code, "text": text}
+                except requests.exceptions.ConnectTimeout as e:
+                    return {"ok": False, "status": None, "text": "", "error": f"连接超时：{str(e)}"}
+                except requests.exceptions.ReadTimeout as e:
+                    return {"ok": False, "status": None, "text": "", "error": f"读取超时：{str(e)}"}
+                except requests.exceptions.SSLError as e:
+                    return {"ok": False, "status": None, "text": "", "error": f"SSL 错误：{str(e)}"}
+                except requests.exceptions.ConnectionError as e:
+                    return {"ok": False, "status": None, "text": "", "error": f"连接失败：{str(e)}"}
                 except Exception as e:
                     return {"ok": False, "status": None, "text": "", "error": str(e)}
 

@@ -22,6 +22,12 @@
     }
 
     .container{ max-width: none; padding: 0; }
+    .container-fluid.px-2{ padding-left: 0 !important; padding-right: 0 !important; }
+    body{ background: var(--bg0); }
+    .content-shell{
+        max-width: 1180px;
+        margin: 0 auto;
+    }
 
     .page-container{
         position: relative;
@@ -585,50 +591,52 @@
 
 {% block body %}
 <div class="page-container">
-    <div class="layui-card">
-        <div class="layui-card-body">
-            <div class="hero">
-                <div>
-                    <div class="hero-eyebrow">MODEL ENGINE CONTROL DECK</div>
-                    <div class="hero-title">
-                        <i class="fas fa-microchip"></i>
-                        模型引擎服务管理
-                        <span class="badge-core"><i class="fas fa-bolt"></i> 在线配置</span>
+    <div class="content-shell">
+        <div class="layui-card">
+            <div class="layui-card-body">
+                <div class="hero">
+                    <div>
+                        <div class="hero-eyebrow">MODEL ENGINE CONTROL DECK</div>
+                        <div class="hero-title">
+                            <i class="fas fa-microchip"></i>
+                            模型引擎服务管理
+                            <span class="badge-core"><i class="fas fa-bolt"></i> 在线配置</span>
+                        </div>
+                        <div class="hero-subtitle">可视化配置 OpenAI 范式模型服务，支持默认模型切换、Token 消耗统计与流式对话测试。</div>
+                        <div class="hero-meta" id="heroMeta">
+                            <span class="pill"><i class="fas fa-layer-group"></i> 当前页 <span id="metaCount">0</span> 个服务</span>
+                            <span class="pill"><i class="fas fa-key"></i> Key 末尾脱敏展示</span>
+                            <span class="pill"><i class="fas fa-stream"></i> SSE 流式测试</span>
+                        </div>
                     </div>
-                    <div class="hero-subtitle">可视化配置 OpenAI 范式模型服务，支持默认模型切换、Token 消耗统计与流式对话测试。</div>
-                    <div class="hero-meta" id="heroMeta">
-                        <span class="pill"><i class="fas fa-layer-group"></i> 当前页 <span id="metaCount">0</span> 个服务</span>
-                        <span class="pill"><i class="fas fa-key"></i> Key 末尾脱敏展示</span>
-                        <span class="pill"><i class="fas fa-stream"></i> SSE 流式测试</span>
+                    <div class="hero-actions">
+                        <div class="search-pill">
+                            <i class="fas fa-search"></i>
+                            <input id="searchInput" type="text" placeholder="搜索：别名 / 模型名 / Base URL">
+                        </div>
+                        <button class="btn-neo" onclick="openForm('add')">
+                            <i class="layui-icon layui-icon-add-1"></i>
+                            新增模型服务
+                        </button>
                     </div>
                 </div>
-                <div class="hero-actions">
-                    <div class="search-pill">
-                        <i class="fas fa-search"></i>
-                        <input id="searchInput" type="text" placeholder="搜索：别名 / 模型名 / Base URL">
-                    </div>
-                    <button class="btn-neo" onclick="openForm('add')">
-                        <i class="layui-icon layui-icon-add-1"></i>
-                        新增模型服务
-                    </button>
-                </div>
-            </div>
 
-            <div class="deck">
-                <div class="deck-head">
-                    <div class="deck-head-left">
-                        <span class="dot"></span>
-                        <span>橱窗 · 引擎节点</span>
+                <div class="deck">
+                    <div class="deck-head">
+                        <div class="deck-head-left">
+                            <span class="dot"></span>
+                            <span>橱窗 · 引擎节点</span>
+                        </div>
+                        <div class="deck-head-right" id="deckStatus">READY</div>
                     </div>
-                    <div class="deck-head-right" id="deckStatus">READY</div>
+                    <div class="deck-body">
+                        <div class="model-grid" id="modelWindow"></div>
+                    </div>
                 </div>
-                <div class="deck-body">
-                    <div class="model-grid" id="modelWindow"></div>
-                </div>
-            </div>
 
-            <!-- 分页容器 -->
-            <div id="pagination" style="text-align: center; margin-top: 20px;"></div>
+                <!-- 分页容器 -->
+                <div id="pagination" style="text-align: center; margin-top: 20px;"></div>
+            </div>
         </div>
     </div>
 </div>
